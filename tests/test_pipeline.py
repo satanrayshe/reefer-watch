@@ -105,6 +105,21 @@ class PipelineTests(unittest.TestCase):
             server.server_close()
 
 
+class RawInputTests(unittest.TestCase):
+    def test_transform_alone_on_the_raw_topic_tells_the_same_story(self):
+        # With no prebuilt stages upstream the transform reads the raw stream
+        # directly and does its own geofencing.
+        from reeferwatch.brain import Brain
+        brain, sim, alerts = Brain(), FleetSim(seed=7), []
+        for _ in range(int(40 * 60 / 6.0)):
+            for msg in sim.step(6.0):
+                alerts += [(o["truck_id"], o["kind"]) for o in brain.ingest(msg) if o["msg_type"] == "alert"]
+        self.assertIn(("RW-01", "compressor_fault"), alerts)
+        self.assertIn(("RW-01", "budget_at_risk"), alerts)
+        self.assertIn(("RW-02", "door_open_outside_zone"), alerts)
+        self.assertFalse([a for a in alerts if a[0] in ("RW-04", "RW-05", "RW-06")])
+
+
 class StageTests(unittest.TestCase):
     def test_alert_fires_once_per_episode_per_group(self):
         bus = MemoryBus()

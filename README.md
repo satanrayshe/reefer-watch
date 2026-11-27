@@ -81,7 +81,7 @@ Open http://127.0.0.1:8765. This runs the generator, in-process stand-ins for th
 Other commands:
 
 ```bash
-python -m unittest discover -s tests -t . -v      # 42 tests, about a second
+python -m unittest discover -s tests -t . -v      # 43 tests, about a second
 python -m reeferwatch simulate --minutes 150      # headless replay, prints every alert
 python tools/make_samples.py                      # regenerate samples/*.json
 ```
