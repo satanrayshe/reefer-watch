@@ -81,7 +81,7 @@ Open http://127.0.0.1:8765. This runs the generator, in-process stand-ins for th
 Other commands:
 
 ```bash
-python -m unittest discover -s tests -t . -v      # 41 tests, about a second
+python -m unittest discover -s tests -t . -v      # 42 tests, about a second
 python -m reeferwatch simulate --minutes 150      # headless replay, prints every alert
 python tools/make_samples.py                      # regenerate samples/*.json
 ```
@@ -131,6 +131,7 @@ All settings are environment variables. Connection details can also be put in a 
 | `RW_GEN_FANOUT` | generator | `1` writes `rw.gps`, `rw.reefer`, `rw.can` directly (no Split stage) | off |
 | `RW_HTTP_INGEST_URL`, `RW_HTTP_INGEST_HEADER` | generator | POST to an HTTP input connector instead of producing to Kafka | off |
 | `RW_ZONE_FIELD` | transform | Field the geofence stage writes the zone name to | `zone` |
+| `RW_FIELD_ALIASES_JSON` | transform | JSON map of incoming field names to the names used here, e.g. `{"lat_b": "lat"}` | none |
 | `RW_DOOR_OPEN_S`, `RW_FAULT_S`, `RW_SEAL_S`, `RW_RISK_S`, `RW_FAULT_SLOPE`, `RW_SEAL_SLOPE`, `RW_BAND_C`, ... | transform | Decision thresholds (see `BrainConfig`) | see code |
 | `RW_PRODUCTS_JSON`, `RW_ZONES_JSON`, `RW_TRUCKS_JSON` | generator, transform | Replace the product, zone or truck tables | tables in `fleet.py` |
 | `RW_DASH_HOST`, `RW_DASH_PORT` | dashboard | Bind address and port | `127.0.0.1`, `8765` |

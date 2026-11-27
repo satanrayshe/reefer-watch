@@ -1,6 +1,6 @@
 import unittest
 
-from reeferwatch.brain import Brain, burn_rate, minutes_to_exhaustion, slope_per_min
+from reeferwatch.brain import Brain, BrainConfig, burn_rate, minutes_to_exhaustion, slope_per_min
 
 T0 = 1_800_000_000_000  # any fixed epoch in milliseconds
 ZONES = [
@@ -159,6 +159,14 @@ class BrainTests(unittest.TestCase):
         out = feed(brain, [reading(s, 9.5, **at_customer) for s in range(0, 600, 10)])
         self.assertEqual(last_state(out)["status"], "delivered")
         self.assertEqual(kinds(out), [])
+
+    def test_nested_and_renamed_join_output_is_accepted(self):
+        flat = reading(0, 5.0, pos=(13.0, 80.0), speed=0.0)
+        gps_keys = ("lat", "lon", "speed_kmph")
+        nested = {"a": {k: v for k, v in flat.items() if k not in gps_keys},
+                  "b": {"truck_id": "T1", "ts": flat["ts"], "lat_b": 13.0, "lon_b": 80.0, "speed_kmph": 0.0}}
+        brain = Brain(BrainConfig(aliases={"lat_b": "lat", "lon_b": "lon"}), zones=ZONES)
+        self.assertEqual(last_state(brain.ingest(nested))["zone"], "Depot")
 
     def test_bad_messages_are_ignored(self):
         self.assertEqual(self.brain.ingest({}), [])

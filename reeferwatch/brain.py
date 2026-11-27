@@ -27,6 +27,7 @@ The projection assumes the current temperature slope continues:
 
 from __future__ import annotations
 
+import json
 import math
 import os
 from collections import deque
@@ -57,6 +58,7 @@ class BrainConfig:
     max_gap_s: float = 120.0          # longer gaps between messages are not integrated
     safe_zone_types: tuple = ("depot", "customer", "cold_store")
     zone_field: str = "zone"          # field a geofence stage upstream writes
+    aliases: dict = field(default_factory=dict)   # incoming field name -> name used here
 
     @classmethod
     def from_env(cls) -> "BrainConfig":
@@ -68,6 +70,9 @@ class BrainConfig:
             if raw:
                 setattr(cfg, name, float(raw))
         cfg.zone_field = os.environ.get("RW_ZONE_FIELD", cfg.zone_field).strip() or "zone"
+        raw = os.environ.get("RW_FIELD_ALIASES_JSON", "").strip()
+        if raw:
+            cfg.aliases = dict(json.loads(raw))
         return cfg
 
 
@@ -149,7 +154,27 @@ class Brain:
         self.shipments: dict[str, Shipment] = {}
 
     # -- public --------------------------------------------------------------
+    def normalise(self, msg: dict) -> dict:
+        """Lift one level of nested objects to the top and apply field aliases.
+
+        A join stage may nest each side under its own key or rename colliding
+        fields; this makes either shape look like the flat message the logic expects.
+        Top-level fields win over nested ones.
+        """
+        if self.cfg.aliases or any(isinstance(v, dict) for v in msg.values()):
+            flat = {}
+            for value in msg.values():
+                if isinstance(value, dict):
+                    flat.update(value)
+            flat.update({k: v for k, v in msg.items() if not isinstance(v, dict)})
+            for src, dst in self.cfg.aliases.items():
+                if src in flat:
+                    flat[dst] = flat[src]
+            return flat
+        return msg
+
     def ingest(self, msg: dict) -> list[dict]:
+        msg = self.normalise(msg)
         truck_id = msg.get("truck_id")
         if not truck_id or not isinstance(msg.get("ts"), (int, float)):
             return []
