@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reefer Watch</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Reefer Watch</h1>
+    <span class="tag">Cold-chain guard for a reefer fleet</span>
+  </div>
+  <div class="notice" role="note">
+    Sample data: every truck, sensor reading, depot, customer and cold store on this page is simulated.
+    <span id="scale"></span>
+  </div>
+  <div class="meta">
+    <div><span class="k">Sample clock</span> <span id="clock">--:--:--</span></div>
+    <div><span class="k">Pipeline</span> <span id="mode">connecting</span></div>
+    <div><span class="dot" id="live"></span><span id="liveText">waiting</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="map-wrap" aria-label="Fleet map">
+    <div id="map"></div>
+    <div class="legend">
+      <span><i class="sw ok"></i>Inside budget</span>
+      <span><i class="sw watch"></i>Watch</span>
+      <span><i class="sw at_risk"></i>Will not arrive inside budget</span>
+      <span><i class="sw breach"></i>Budget used up</span>
+      <span><i class="sw zone"></i>Depot or customer</span>
+      <span><i class="sw store"></i>Cold store</span>
+    </div>
+  </section>
+
+  <section class="cards" aria-label="Shipments">
+    <h2>Shipments <span class="count" id="shipCount"></span></h2>
+    <div id="cards"><p class="empty">Waiting for the first decisions.</p></div>
+  </section>
+
+  <section class="alerts" aria-label="Alerts">
+    <h2>Alerts and recommended actions</h2>
+    <div id="alerts"><p class="empty">No alerts yet.</p></div>
+  </section>
+
+  <section class="pipeline" aria-label="Pipeline">
+    <h2>Pipeline <span class="count">messages per second, last 10 s</span></h2>
+    <div id="stages"></div>
+    <div id="topics"></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

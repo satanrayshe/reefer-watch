@@ -1,0 +1,10 @@
+{
+  "msg_type": "utility_alert",
+  "alert_name": "Door open",
+  "truck_id": "RW-04",
+  "rule": "door_open == True for 120 s",
+  "value": true,
+  "ts": 1795852932000,
+  "event_time": "2026-11-28T13:32:12+05:30",
+  "source": "simulated"
+}

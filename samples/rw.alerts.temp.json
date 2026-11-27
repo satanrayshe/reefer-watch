@@ -1,0 +1,10 @@
+{
+  "msg_type": "utility_alert",
+  "alert_name": "Cabin over limit",
+  "truck_id": "RW-02",
+  "rule": "temp_over_limit_c > 0.0 for 300 s",
+  "value": 2.82,
+  "ts": 1795853514000,
+  "event_time": "2026-11-28T13:41:54+05:30",
+  "source": "simulated"
+}

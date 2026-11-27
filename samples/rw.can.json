@@ -1,0 +1,13 @@
+{
+  "msg_type": "can",
+  "truck_id": "RW-01",
+  "shipment_id": "SHP-1001",
+  "ts": 1795854600000,
+  "event_time": "2026-11-28T14:00:00+05:30",
+  "source": "simulated",
+  "ignition": true,
+  "engine_rpm": 1415,
+  "fuel_pct": 77.2,
+  "odometer_km": 40028.29,
+  "battery_v": 27.41
+}

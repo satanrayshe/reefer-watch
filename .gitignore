@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.env
+!condense.env.example
+secrets/
+*.log
+.idea/
+.vscode/

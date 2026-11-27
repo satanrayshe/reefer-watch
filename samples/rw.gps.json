@@ -1,0 +1,12 @@
+{
+  "msg_type": "gps",
+  "truck_id": "RW-01",
+  "shipment_id": "SHP-1001",
+  "ts": 1795854600000,
+  "event_time": "2026-11-28T14:00:00+05:30",
+  "source": "simulated",
+  "lat": 12.8221,
+  "lon": 78.82244,
+  "speed_kmph": 49.6,
+  "heading_deg": 252.7
+}

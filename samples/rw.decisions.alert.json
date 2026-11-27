@@ -1,0 +1,17 @@
+{
+  "msg_type": "alert",
+  "alert_id": "RW-02-door_open_outside_zone-1795853160000",
+  "truck_id": "RW-02",
+  "shipment_id": "SHP-2001",
+  "kind": "door_open_outside_zone",
+  "severity": "warning",
+  "title": "Door open outside a geofence",
+  "message": "Door open for 2+ min outside every geofence; cabin 3.4 C.",
+  "action": "Call the driver and have the door closed now.",
+  "reason": "temp=3.40C slope=0.413C/min amps=8.52 door_open=True zone='' budget_left=120.0min to_exhaustion=31 min eta=200 min",
+  "lat": 12.8448,
+  "lon": 77.43593,
+  "ts": 1795853160000,
+  "event_time": "2026-11-28T13:36:00+05:30",
+  "data_source": "simulated"
+}
