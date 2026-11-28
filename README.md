@@ -4,6 +4,8 @@ A live cold-chain guard for a small refrigerated-truck fleet. While a truck is s
 
 Built for Configure 2026 (Condense x Bosch Mobility Platforms & Solutions), 28-29 November 2026. Area: Logistics and Last-Mile Optimization.
 
+**Demo video (3 min):** https://youtu.be/eYMtNkn26zg
+
 > **Simulated data.** Every truck, GPS point, sensor reading, depot, customer and cold store in this project is synthetic. No real vehicle, person or site is involved. See [What is simulated](#what-is-simulated).
 
 ![The dashboard reading the Condense topics](docs/dashboard.jpg)
