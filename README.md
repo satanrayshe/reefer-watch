@@ -158,6 +158,7 @@ tests/           unit tests and a seeded end-to-end replay
 samples/         one sample message per topic
 tools/           sample generator
 Dockerfile       one image for the generator, the transform and the dashboard
+wheels/          the kafka-python wheel, so the image builds without reaching PyPI
 ```
 
 ## What is simulated
