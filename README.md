@@ -16,18 +16,7 @@ A chilled load can only spend a limited time outside its range. A door left open
 
 ## What runs where
 
-```mermaid
-flowchart LR
-  subgraph Condense["Condense workspace"]
-    G["reeferwatchgen<br/>custom Input Connector<br/>ROLE=generator"]
-    B["reeferbrain<br/>custom Transform<br/>ROLE=transform"]
-  end
-  G -->|"gps, reefer, can"| RAW[("Kafka topic<br/>mnc_rw_raw")]
-  RAW --> B
-  B -->|"shipment_state, alert"| DEC[("Kafka topic<br/>mnc_rw_decisions")]
-  DEC --> D["Dashboard on a laptop<br/>map, shipment cards, alerts"]
-  RAW -.->|"rate only"| D
-```
+![Architecture: reeferwatchgen (custom Input Connector) publishes to mnc_rw_raw, reeferbrain (custom Transform) reads it and writes shipment states and alerts to mnc_rw_decisions, and a dashboard on a laptop reads the decisions](docs/architecture.png)
 
 | Step | Where it runs | What it does |
 |---|---|---|
