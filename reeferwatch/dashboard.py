@@ -30,12 +30,16 @@ SEVERITY_ORDER = {"breach": 0, "at_risk": 1, "watch": 2, "ok": 3}
 class DashboardState:
     """Thread-safe view of the pipeline output. Feed it with ingest(topic, msg)."""
 
-    def __init__(self, mode: str, time_scale: float = 1.0, clock=time.monotonic):
+    def __init__(self, mode: str, time_scale: float = 1.0, clock=time.monotonic,
+                 topics: list[str] | None = None):
+        """`topics` (full names) limits the pipeline panel to the topics actually
+        being read, so stages that are not deployed are not drawn as idle boxes."""
         self.mode = mode
         self.time_scale = time_scale
         self._clock = clock
         self._lock = threading.Lock()
         self._short = {full: short for short, full in config.topics().items()}
+        self._active = None if topics is None else {self._short.get(t, t) for t in topics}
         self._trucks: dict[str, dict] = {}
         self._trails: dict[str, deque] = {}
         self._alerts: deque = deque(maxlen=60)
@@ -101,7 +105,13 @@ class DashboardState:
             trucks = sorted(self._trucks.values(),
                             key=lambda t: (SEVERITY_ORDER.get(t.get("status"), 9), t.get("truck_id", "")))
             stages = []
+            active = self._active
             for stage in STAGES:
+                if active is not None and not active.intersection(stage["outputs"]):
+                    continue
+                stage = dict(stage)
+                if active is not None and stage["id"] == "brain" and "rw.fused" not in active:
+                    stage["component"] += ": geofence, fuse, decide"
                 stages.append(dict(
                     stage,
                     rate_in=round(sum(rates[t] for t in stage["inputs"]), 1),
@@ -112,7 +122,8 @@ class DashboardState:
                 "trucks": trucks, "trails": {k: list(v) for k, v in self._trails.items()},
                 "alerts": list(self._alerts), "stages": stages,
                 "topics": [{"name": full, "short": short, "rate": rates[short], "total": totals[short]}
-                           for short, full in config.topics().items()],
+                           for short, full in config.topics().items()
+                           if active is None or short in active],
             }
 
 

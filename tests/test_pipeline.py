@@ -86,6 +86,17 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(any(a["origin"] == "Alert utility" for a in snap["alerts"]))
         json.dumps(snap)                                               # must be serialisable
 
+    def test_dashboard_panel_follows_the_topics_being_read(self):
+        # On the sandbox only the raw and decisions topics exist: the panel must
+        # show two stages, not idle boxes for stages that are not deployed.
+        state = DashboardState("test", topics=[config.topic("rw.decisions"), config.topic("rw.raw")])
+        state.ingest(config.topic("rw.raw"), {"truck_id": "X", "ts": 1})
+        snap = state.snapshot()
+        self.assertEqual([s["id"] for s in snap["stages"]], ["ingest", "brain"])
+        self.assertIn("geofence", snap["stages"][1]["component"])
+        self.assertEqual([t["short"] for t in snap["topics"]], ["rw.raw", "rw.decisions"])
+        self.assertEqual(snap["stages"][0]["total_out"], 1)
+
     def test_dashboard_http(self):
         stop = threading.Event()
         server = serve(self.state, stop, "127.0.0.1", 0)

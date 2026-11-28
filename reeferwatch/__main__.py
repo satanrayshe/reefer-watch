@@ -131,16 +131,17 @@ def run_transform(args) -> None:
 
 def run_dashboard(args) -> None:
     stop = _stop_event()
-    state = DashboardState("Condense pipeline (reading the team's Kafka topics)", _timing()[1])
+    http = config.get("RW_DASH_SOURCE", "kafka") == "http"
+    names = [x.strip() for x in config.get("RW_DASH_TOPICS", "").split(",") if x.strip()]
+    state = DashboardState("Condense pipeline (reading the team's Kafka topics)", _timing()[1],
+                           topics=names or None)
     serve(state, stop, config.get("RW_DASH_HOST", "127.0.0.1"), int(config.get_float("RW_DASH_PORT", 8765)))
-    if config.get("RW_DASH_SOURCE", "kafka") == "http":
+    if http:
         log.info("dashboard: waiting for POST /ingest/<topic> from an HTTP output connector")
         stop.wait()
         return
-    names = [x.strip() for x in config.get("RW_DASH_TOPICS", "").split(",") if x.strip()] \
-        or list(config.topics().values())
-    KafkaBus("reeferwatch-dashboard").consume(names, config.group("dashboard"), state.ingest, stop,
-                                              config.get("RW_OFFSET_RESET", "latest"))
+    KafkaBus("reeferwatch-dashboard").consume(names or list(config.topics().values()), config.group("dashboard"),
+                                              state.ingest, stop, config.get("RW_OFFSET_RESET", "latest"))
 
 
 ROLES = {"local": run_local, "simulate": run_simulate, "generator": run_generator,
