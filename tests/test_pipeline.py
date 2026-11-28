@@ -160,6 +160,18 @@ class ConfigTests(unittest.TestCase):
             os.environ.clear()
             os.environ.update(old)
 
+    def test_underscore_prefix(self):
+        old = dict(os.environ)
+        try:
+            os.environ["RW_PREFIX"] = "mnc_"
+            self.assertEqual(config.topic("rw.raw"), "mnc_rw_raw")
+            self.assertEqual(config.topic("rw.decisions"), "mnc_rw_decisions")
+            self.assertEqual(config.group("transform"), "mnc_rw_transform")
+            self.assertEqual(config.topics()["rw.gps.zoned"], "mnc_rw_gps_zoned")
+        finally:
+            os.environ.clear()
+            os.environ.update(old)
+
     def test_secrets_are_redacted(self):
         config.register_secret("s3cr3t-value")
         self.assertEqual(config.redact("login failed for s3cr3t-value"), "login failed for ***")

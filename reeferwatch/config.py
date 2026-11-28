@@ -93,8 +93,7 @@ def topic(short: str) -> str:
     override = os.environ.get("RW_TOPIC_" + short.replace("rw.", "").replace(".", "_").upper(), "").strip()
     if override:
         return override
-    prefix = get("RW_PREFIX").strip(".")
-    return f"{prefix}.{short}" if prefix else short
+    return _join(get("RW_PREFIX"), short)
 
 
 def topics() -> dict[str, str]:
@@ -105,8 +104,19 @@ def group(role: str) -> str:
     explicit = get("RW_KAFKA_GROUP")
     if explicit:
         return explicit
-    prefix = get("RW_PREFIX").strip(".")
-    return f"{prefix}.rw.{role}" if prefix else f"rw.{role}"
+    return _join(get("RW_PREFIX"), f"rw.{role}")
+
+
+def _join(prefix: str, name: str) -> str:
+    """Prefix a name. A prefix ending in '_' or '-' (Condense's Kafka ACL style,
+    e.g. 'mnc_') uses that character throughout: 'mnc_' + 'rw.raw' -> 'mnc_rw_raw'.
+    Otherwise a dot joins them: 'mnc' + 'rw.raw' -> 'mnc.rw.raw'."""
+    prefix = prefix.strip()
+    if not prefix:
+        return name
+    if prefix[-1] in "_-":
+        return prefix + name.replace(".", prefix[-1])
+    return f"{prefix.strip('.')}.{name}"
 
 
 class _RedactFilter(logging.Filter):
